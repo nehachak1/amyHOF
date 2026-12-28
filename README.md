@@ -1,253 +1,74 @@
-# Functional Amy: Higher-Order Functions for the Amy Language
+# Amy Higher-Order Functions
 
-A compiler extension project for the Amy programming language that introduces first-class and higher-order functions. The project extends the complete compiler pipeline, including parsing, semantic analysis, interpretation, and WebAssembly code generation.
+> A compiler extension that adds lambdas, closures and higher-order functions to the Amy language.
+
+```amy
+def makeAdder(n: Int(32)): Int(32) => Int(32) :=
+  (x: Int(32)) => x + n
+end makeAdder
+
+makeAdder(5)(10)
+```
 
 ## Overview
 
-Amy originally supported only top-level function definitions. Functions could not be passed as arguments, returned from other functions, stored in variables, or written anonymously.
+Amy is a small functional language used to teach compilers at EPFL. Originally, its functions could only be defined at the top level and called by name. This project lets you store them in variables, pass them as arguments, return them and write them anonymously.
 
-This project extends Amy with:
-
-- Function types
-- Lambda expressions
-- Higher-order functions
-- Closures and lexical scoping
-- Function-value application
-- Type checking for function values
-- Interpreter support
-- WebAssembly backend support
-
-The result is a fully functional higher-order programming model that works both in the interpreter and in generated WebAssembly.
-
----
+The extension covers the whole compiler, so these programs run both in the interpreter and as generated WebAssembly.
 
 ## Features
 
-### First-Class Functions
-
-Functions can now:
-
-- Be stored in variables
-- Be passed as arguments
-- Be returned from functions
-- Be created anonymously
-
-Example:
-
-```amy
-def makeAdder(n: Int(32)): Int(32) => Int(32) :=
-  (x: Int(32)) => x + n
-end makeAdder
-
-makeAdder(5)(10)
-```
-
----
-
-### Anonymous Functions (Lambdas)
-
-```amy
-(x: Int(32)) => x + 1
-```
-
-Lambdas can be used wherever function values are expected.
-
----
-
-### Higher-Order Functions
-
-```amy
-def map(f: Int(32) => Int(32), l: List): List := ...
-```
-
-Supports common functional programming patterns such as:
-
-- map
-- fold
-- compose
-- custom higher-order abstractions
-
----
-
-### Closures
-
-Captured variables remain available even after their defining scope exits.
-
-```amy
-def getMultiplier(factor: Int(32)): Int(32) => Int(32) :=
-  (x: Int(32)) => x * factor
-end getMultiplier
-```
-
----
-
-## Compiler Extensions
-
-### Front End
-
-Added new AST nodes:
-
-```scala
-Lambda(params, body)
-
-Apply(fun, args)
-
-FunctionType(args, ret)
-```
-
-Implemented:
-
-- Lambda parsing
-- Function type parsing
-- Name analysis for function values
-- Function application analysis
-- Type inference and constraint generation
-
----
-
-### Type Checker
-
-Extended type checking to support:
-
-- Function type compatibility
-- Lambda inference
-- Structural function type matching
-- Recursive constraint solving
-
-Example:
-
-```scala
-(Int => Int)
-```
-
-is treated as a first-class type.
-
----
-
-### Interpreter
-
-Added runtime closure support through:
-
-```scala
-FunctionValue(
-  params,
-  body,
-  locals
-)
-```
-
-Features:
-
-- Lexical scoping
-- Environment capture
-- Dynamic function application
-
----
-
-### WebAssembly Backend
-
-Implemented closure conversion:
-
-- Environment capture
-- Closure allocation
-- Function lifting
-- Indirect function calls
-- Runtime closure dispatch
-
-This allows higher-order functions to execute correctly in generated WebAssembly code.
-
----
-
-## Example Programs
-
-### Returning Functions
-
-```amy
-def makeAdder(n: Int(32)): Int(32) => Int(32) :=
-  (x: Int(32)) => x + n
-end makeAdder
-
-makeAdder(5)(10)
-```
-
-### Function Variables
-
-```amy
-val double = getMultiplier(2)
-
-double(10)
-```
-
-### Map
-
-```amy
-map((x: Int(32)) => x + 1, list)
-```
-
----
-
-## Architecture
+- **Parser:** function types, lambda expressions and application of function values
+- **Name analysis:** lambda parameters and captured variables
+- **Type checker:** function types and lambda inference
+- **Interpreter:** function values that keep their captured environment
+- **WebAssembly backend:** closure conversion, lambda lifting and dynamic dispatch
 
 ```text
-Amy Source Code
-        │
-        ▼
-      Lexer
-        │
-        ▼
-      Parser
-        │
-        ▼
- Name Analysis
-        │
-        ▼
- Type Checker
-        │
-        ▼
- ┌──────────────┬──────────────┐
- │              │              │
- ▼              ▼              ▼
-Interpreter   Closure      WebAssembly
-              Conversion     Backend
+Source → Lexer → Parser → Name analysis → Type checker ─┬→ Interpreter
+                                                        └→ Closure conversion → WebAssembly
 ```
 
----
+## Tech Stack
 
-## Key Concepts
+Scala 3, sbt, Scallion, WebAssembly, Wasmtime
 
-- Compiler Construction
-- Programming Language Design
-- Functional Programming
-- Higher-Order Functions
-- Type Systems
-- Lambda Calculus
-- Closure Conversion
-- Semantic Analysis
-- WebAssembly
-- Runtime Systems
+## How to Run
 
----
+You need a JDK and [sbt](https://www.scala-sbt.org). The first run builds the compiler.
 
-## Technologies
+```bash
+git clone https://github.com/nehachak1/AmyHOF.git
+cd AmyHOF
 
-- Scala
-- Amy Compiler Framework
-- WebAssembly (WASM)
-- Functional Programming Concepts
-- Compiler Design
+bash amyi.sh examples/Factorial.amy     # interpret
+bash amytc.sh examples/Factorial.amy    # type-check only
+bash amyc.sh examples/Factorial.amy     # compile to WebAssembly, in wasmout/
+```
 
----
+Run the tests with `sbt test`.
 
-## Authors
+## Project Structure
 
-- Neha Chakraborty
-- Cléa Maisonnier
-- Martin Zimmer
+```text
+├── src/amyc/
+│   ├── parsing/        lexer and parser
+│   ├── analyzer/       name analysis and type checking
+│   ├── interpreter/
+│   ├── codegen/        WebAssembly generation
+│   └── wasm/
+├── library/            Amy standard library
+├── examples/           sample programs
+├── test/               test suites
+└── report.md           project report
+```
 
----
+## Team
 
-## Academic Context
+- **Neha Chakraborty:** language front end, including the syntax tree, parser and name analysis
+- **Cléa Maisonnier:** type checker and interpreter
+- **Martin Zimmer:** WebAssembly backend and closure conversion
 
-Developed as part of the **Computer Language Processing (CS-320) Extension Lab** at EPFL.
+## Course Context
 
-The project extends the Amy language with modern functional programming capabilities while preserving correctness across parsing, type checking, interpretation, and code generation.
+Built as the extension lab for **CS-320 Computer Language Processing** at EPFL.

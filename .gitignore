@@ -1,0 +1,6 @@
+.DS_Store
+.metals/
+.bloop/
+.bsp/
+target/
+wasmout/
